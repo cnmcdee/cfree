@@ -48,15 +48,20 @@ No Qt anywhere.
 
 ## Requirements
 
-FDesigner builds and runs on Linux with GTK 3. It needs a C++17 compiler,
-GTK 3 development files, and `pkg-config`. Everything else is optional and
-only needed for the feature that uses it.
+FDesigner builds and runs on Linux with GTK 3. This section assumes a
+**bare system** — a fresh ParrotOS (or Debian/Ubuntu) install with nothing
+yet installed. One command installs the compiler and everything else; you
+do not need anything beforehand, not even `make` or a C++ compiler.
 
 ### Install (Debian / Ubuntu / ParrotOS)
 
 ```sh
-sudo apt install build-essential pkg-config libgtk-3-dev glade cmake gdb xvfb python3
+sudo apt update && sudo apt install build-essential pkg-config libgtk-3-dev glade cmake gdb xvfb python3
 ```
+
+That single command is the complete toolchain from scratch: the compiler,
+the build tools, GTK 3, and every feature dependency. Nothing else is
+required to build and run FDesigner.
 
 What each package is for:
 
