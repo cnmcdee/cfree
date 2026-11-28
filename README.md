@@ -88,6 +88,42 @@ the suite still runs.
 GTK 3.24 is the target toolkit — GTK 4 has no Glade, so this project stays
 on GTK 3. It runs on X11 (GTK 3's X11 backend).
 
+### Troubleshooting: `libgtk-3-dev` won't install (dependency conflict)
+
+On some systems `sudo apt install libgtk-3-dev` fails with `Unsatisfied
+dependencies` / `Unable to correct problems, you have held broken
+packages`. The usual cause is a version mismatch: the system already has
+newer runtime libraries (for example ATK libraries at 2.62.1 from Debian
+backports, `~bpo13+1`), while `libgtk-3-dev` pulls the older stable dev
+packages (2.56.2), which demand the older runtimes at exactly that
+version — and apt will not downgrade the runtimes on its own.
+
+Try these in order:
+
+**1. Prefer backports for this install**, so the dev packages match the
+backports runtimes already installed:
+
+```sh
+sudo apt install -t trixie-backports libgtk-3-dev
+```
+
+(Use the backports suite name for your release if it differs — on
+ParrotOS / Debian 13 it is `trixie-backports`.)
+
+**2. Let aptitude resolve it:**
+
+```sh
+sudo apt install aptitude
+sudo aptitude install libgtk-3-dev
+```
+
+Accept the solution that uses the newer dev packages matching your
+installed runtimes, instead of downgrading anything.
+
+**3. Last resort — headers only:** download the `-dev` .debs and install
+them with `dpkg --force-depends`. That installs just the headers without
+touching the runtime libraries. Only do this if options 1 and 2 fail.
+
 ## Build and run
 
 ```sh
