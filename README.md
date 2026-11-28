@@ -108,7 +108,9 @@ sudo apt install -t trixie-backports libgtk-3-dev
 ```
 
 (Use the backports suite name for your release if it differs — on
-ParrotOS / Debian 13 it is `trixie-backports`.)
+Debian 13 it is `trixie-backports`, on ParrotOS it is `echo-backports`,
+**not** `trixie-backports`. So on ParrotOS the command is
+`sudo apt install -t echo-backports libgtk-3-dev`.)
 
 **2. Let aptitude resolve it:**
 
@@ -123,6 +125,32 @@ installed runtimes, instead of downgrading anything.
 **3. Last resort — headers only:** download the `-dev` .debs and install
 them with `dpkg --force-depends`. That installs just the headers without
 touching the runtime libraries. Only do this if options 1 and 2 fail.
+
+### Per-distro install scripts (tested 2026-11-28)
+
+Each distro below was verified end to end in its own LXC container
+(images from images.linuxcontainers.org, 4 CPU cores, 15 GB RAM, 30 GB
+disk, SSH verified from the host): update/upgrade, install the toolchain
+with the distro's own package manager, `git clone` this repo, `make` —
+and the `fdesigner` binary was produced. Run the script for your distro
+as root, or with `sudo` (`sudo bash install-ubuntu.sh`).
+
+| Distro | Version tested | Script | gtk+-3.0 | Notes |
+|---|---|---|---|---|
+| Ubuntu | 24.04.5 LTS (noble) | `install-ubuntu.sh` | 3.24.41 | The plain README command works as-is; no extra step. |
+| Debian | 13 (trixie) | `install-debian.sh` | 3.24.49 | The plain README command works as-is; no backports needed on a fresh minimal install (no backports runtimes preinstalled, so no conflict). |
+| Fedora | 43 | `install-fedora.sh` | 3.24.52 | `dnf update`, then `dnf install -y git gcc gcc-c++ make pkg-config gtk3-devel glade cmake gdb xorg-x11-server-Xvfb python3` — Fedora has no `build-essential` / `-dev` split; `gtk3-devel` is the GTK dev package. |
+| Arch Linux | rolling (`current`) | `install-arch.sh` | 3.24.52 | **`pacman-key --init` + `pacman-key --populate archlinux` is required first** — the LXC Arch image ships with an empty keyring, so every install fails with `signature ... is unknown trust` until the keyring is populated. Then `pacman -S --noconfirm --needed git base-devel pkgconf gtk3 glade cmake gdb xorg-server-xvfb python` (`pkgconf` provides `pkg-config`; `gtk3` already includes the headers). |
+| Linux Mint | 22.3 (Zena, Ubuntu noble based) | `install-mint.sh` | 3.24.33 | Same apt command as Ubuntu; Mint's repos ship an older GTK (3.24.33 vs Ubuntu's 3.24.41). A native Mint LXC image exists (`mint zena`). |
+| ParrotOS | — (see note) | `install-parrot.sh` | 3.24.49 on stand-in | **No native Parrot LXC image exists**, so this was tested on Parrot's parent, Debian 13 (trixie). The same apt commands apply on real ParrotOS — but if `libgtk-3-dev` conflicts, the backports suite on Parrot is `echo-backports`, **not** `trixie-backports` (see Troubleshooting above). |
+
+Test-environment note: on the LXC host used for these tests, the
+containers initially could not reach GitHub at all (IPv4 only — GitHub
+has no IPv6 address) because the host's iptables `FORWARD` chain was
+`DROP` with rules only for Docker's bridges, so LXC's IPv4 masquerade
+never saw a packet. Restoring the standard lxcbr0 `FORWARD` accepts
+fixed it. That is specific to that host, not to these scripts — on a
+normal desktop install `git clone` just works.
 
 ## Build and run
 
@@ -184,6 +212,7 @@ through it. Breakpoints and debugger settings live under
 ```
 .
 ├── Makefile            # the build (g++ + pkg-config gtk+-3.0)
+├── install-*.sh        # per-distro install scripts (see "Per-distro install scripts" above)
 ├── DESIGN.md           # full design notes: widget mapping, model, phases
 ├── src/                # designer source (C++17, GTK C API, GtkBuilder)
 │   ├── main.cpp        # entry point, main window
