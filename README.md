@@ -62,7 +62,7 @@ What each package is for:
 
 | Package | Needed for |
 |---|---|
-| `build-essential` | `g++` (C++17) and `make` — building FDesigner and the code it generates |
+| `build-essential` | **The build tools themselves** — provides `make` (which runs the Makefile) and `g++` (the C++17 compiler), plus the C library headers. Without it, `make` is not even installed. |
 | `pkg-config` | Finding the GTK 3 compiler and linker flags (`gtk+-3.0`) |
 | `libgtk-3-dev` | **GTK 3 itself** — the development package for GTK 3. Installing it also pulls in the GTK 3 runtime libraries (`libgtk-3-0`), so there is no separate `gtk3` package to install. It also pulls in Cairo and GDK, which the source uses. |
 | `glade` | Editing the designer's own `.ui` files (optional for building and running) |
