@@ -1,6 +1,0 @@
-fdesigner
-*.o
-tests/gen_matrix
-tests/debugger/work/
-tests/out/
-tests/codewin/work/
